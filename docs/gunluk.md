@@ -29,6 +29,10 @@ Panelde **İlerleme Günlüğü** sayfasında gösterilir. Buradaki her sayı ge
 - **Konuşmacı notları PDF'i (kullanıcı isteği):** `scripts/build_sunum_notlar.py` → `rapor/sunum_notlar.pdf` (A4, 10 sayfa,
   sayfa başına iki slayt: slayt görüntüsü, notu, ayrılan süre ve o slayt bitince geçen toplam süre). `build_sunum.py --pdf` bunu
   da üretir. Site (Raporlar) ve panelde indirme bağlantısı var.
+- **Konuşmacı notları sadeleştirildi (kullanıcı isteği):** 20 notun hepsi lise mezunu bir dinleyiciye anlatılır gibi yeniden
+  yazıldı (terimler benzetmeyle: eğitim/doğrulama/test = ders kitabı/ara sınav/final, IoU = örtüşme puanı; hastalık adları Türkçe).
+  Sayılar yine betikte verilerden okunuyor; toplam ≈ 10:10 dk. Yazarken düzeltilen bir yanlış: 15. slaytta grafikteki IoU'ya göre en
+  düşük sınıf çiçek yanıklığı, antraknoz ise mAP50-95'te en zor → not buna göre yazıldı. Notlar PDF'i uzun notlarda slayt görüntüsünü küçültüyor.
 - PowerPoint'ten PDF alma: büyük PNG'de aktarım AppleScript süresini aşıyordu → örnek şekli JPEG, süre sınırı 10 dk,
   betik PowerPoint dosyayı açana kadar bekliyor.
 - **Site:** Genel Bakış geri sayım yerine "Ödev tamamlandı" kutusu ve "teslim edildi" gösteriyor; Raporlar sayfasında sunum

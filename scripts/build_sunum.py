@@ -14,6 +14,7 @@ varsa eklenir.
 from __future__ import annotations
 
 import json
+import math
 import re
 import subprocess
 import sys
@@ -62,6 +63,10 @@ AD = {"yolo26n-seg": "YOLO26n-seg", "yolo26s-seg": "YOLO26s-seg", "rfdetr-seg-sm
 KISA = {"yolo26n-seg": "YOLO26n", "yolo26s-seg": "YOLO26s", "rfdetr-seg-small": "RF-DETR"}
 SHORT = {"Angular Leafspot": "Ang. Leafspot", "Anthracnose Fruit Rot": "Anthracnose", "Blossom Blight": "Blossom Bl.",
          "Gray Mold": "Gray Mold", "Leaf Spot": "Leaf Spot", "Powdery Mildew Fruit": "PM Fruit", "Powdery Mildew Leaf": "PM Leaf"}
+UZUN = {v: k for k, v in SHORT.items()}
+SOZ = {"Angular Leafspot": "köşeli yaprak lekesi", "Anthracnose Fruit Rot": "antraknoz", "Blossom Blight": "çiçek yanıklığı",
+       "Gray Mold": "kurşuni küf", "Leaf Spot": "yaprak lekesi", "Powdery Mildew Fruit": "meyve küllemesi",
+       "Powdery Mildew Leaf": "yaprak küllemesi"}   # konuşmacı notlarında sesli okunacak adlar
 PAL = np.array([[230, 159, 0], [86, 180, 233], [0, 158, 115], [117, 72, 178], [0, 114, 178], [213, 94, 0], [204, 121, 167]])
 
 # Matplotlib: sunumla aynı yazı tipi (PowerPoint'in kendi Aptos'u varsa)
@@ -81,6 +86,10 @@ def f(x: float, d: int = 3) -> str:
 
 def pct(x: float, d: int = 1) -> str:
     return "%" + f(100 * x, d)
+
+
+def yuzde(x: float, d: int = 1) -> str:
+    return "yüzde " + f(100 * x, d)
 
 
 def n(x) -> str:
@@ -606,9 +615,9 @@ def B(k, alt=None):
 p_ham, p_maske, ornek_sinif = baslik_goruntusu()
 
 # 1 — Kapak
-sl = slayt(not_="(≈0:15) Herkese merhaba, ben Toprak Özkale. Bana atanan görev çilek bitkisinde hastalık tespitiydi. "
-               "Aynı veri kümesi ve aynı bölme üzerinde problemi önce sınıflandırma, sonra bölütleme olarak çözdüm; "
-               "bu sunumda iki raporun bulgularını birlikte anlatacağım, ağırlık bölütlemede olacak.")
+sl = slayt(not_="(≈0:15) Herkese merhaba, ben Toprak Özkale. Bu sunumda bilgisayara çilek hastalıklarını fotoğraftan tanımayı nasıl "
+               "öğrettiğimi anlatacağım. İki iş yaptım: önce fotoğrafta hangi hastalık olduğunu söyletmek, sonra hastalıklı "
+               "yerin tam olarak neresi olduğunu çizdirmek.")
 sl.background.fill.fore_color.rgb = rgb(NAVY)
 yazi(sl, 0.9, 0.85, 7.6, 0.3, "ÇİLEK HASTALIĞI · SINIFLANDIRMA VE BÖLÜTLEME", 12, "F08A7E", True, aralik=200)
 yazi(sl, 0.9, 1.2, 7.4, 1.9, "Çilek Bitkisinde Hastalık Tespiti", 48, BEYAZ, True)
@@ -625,8 +634,8 @@ yazi(sl, 8.75, 4.85, 3.75, 0.5, f"Test görüntüsü: {C.CLASS_TR[ornek_sinif].l
      11, "9AA6B8", hiza=PP_ALIGN.CENTER)
 
 # 2 — İçindekiler
-sl = slayt(baslik="İçindekiler", not_="(≈0:10) Sunum altı bölümden oluşuyor: problem, veri hazırlama, yöntem, iki görevin sonuçları, "
-                                       "hata analizi ve sonuç.")
+sl = slayt(baslik="İçindekiler", not_="(≈0:10) Önce problemi tanıtacağım. Sonra kullandığım fotoğrafları ve onları nasıl hazırladığımı, modelleri nasıl "
+                                       "eğittiğimi ve sonuçları anlatacağım. En sonda modellerin nerede yanıldığına bakıp toparlayacağım.")
 ICERIK = [("Giriş", "Aynı fotoğraf, iki soru: sınıflandırma ve bölütleme"),
           ("Veri ve Etiket Dönüşümü", "Veri kümesi, çokgen dönüşümü, Roboflow kontrolü, sızıntı"),
           ("Yöntem", "Beş model, ortak eğitim bütçesi ve tek değerlendirme kodu"),
@@ -642,10 +651,10 @@ for k, (b, a) in enumerate(ICERIK):
 
 # 3 — Giriş
 sl = slayt(B(0), "Aynı fotoğraf, iki soru",
-           not_="(≈0:30) Senaryo: seradaki telefon fotoğrafından hastalığı otomatik tanımak. Sınıflandırma fotoğrafa tek bir "
-                "etiket yapıştırır: bu fotoğrafta hangi hastalık var? Bölütleme ise lekenin üstünü piksel piksel boyar: hastalıklı "
-                "bölge tam olarak nerede? İkisinde de kural yazmadık; etiketli örneklerden öğrenen modeller kullandık. "
-                "İlk rapor sınıflandırmayı, ikinci rapor bölütlemeyi anlatıyor.")
+           not_="(≈0:35) Bir çiftçinin seradaki çileğin fotoğrafını telefonla çektiğini düşünün. Bilgisayara iki soru sorabiliriz. "
+                "Birincisi: bu fotoğrafta hangi hastalık var? Buna sınıflandırma diyoruz; fotoğrafa tek bir etiket yapıştırmak gibi. "
+                "İkincisi: hastalık tam olarak nerede? Buna bölütleme diyoruz; boyama kitabındaki gibi hastalıklı yerin üstünü "
+                "renkle boyamak. Bilgisayara kural yazmadık; ona binlerce etiketli örnek gösterdik ve kendisi öğrendi.")
 for k, (ust, bas, gov, img, etik) in enumerate([
         ("1. RAPOR · SINIFLANDIRMA", "“Bu fotoğrafta hangi hastalık var?”", "Görüntü başına tek etiket. Ultralytics YOLO26-cls, iki boy (nano, small).", p_ham, ornek_sinif),
         ("2. RAPOR · BÖLÜTLEME", "“Hastalıklı bölge tam olarak nerede?”", "Her lezyon için piksel maskesi. YOLO26-seg ↔ RF-DETR Seg, aynı bölme ve aynı test.", p_maske, None)]):
@@ -670,9 +679,11 @@ ip = st["train"]["images_per_label"]
 en_az = min(ip, key=ip.get)
 en_cok = max(ip, key=ip.get)
 sl = slayt(B(1), "Veri kümesi: 2.500 görüntü, 7 hastalık, 3 organ",
-           not_="(≈0:30) Afzaal ve arkadaşlarının 2021 tarihli veri kümesini kullandık: 2.500 fotoğraf, yedi hastalık ve elle "
-                "çizilmiş çokgen etiketler. Hastalıklar üç organa ayrılıyor: yaprak, meyve ve çiçek. Resmî bölmeyi değiştirmedik. "
-                f"Sınıflar dengesiz: eğitimde {SHORT[en_cok]} {ip[en_cok]} görüntüyken {SHORT[en_az]} yalnız {ip[en_az]} görüntü.")
+           not_="(≈0:35) Elimizde 2.500 çilek fotoğrafı var. Yedi farklı hastalık var: üçü yaprakta, üçü meyvede, biri çiçekte "
+                "görülüyor. Her fotoğrafta hastalıklı bölgeler elle çizilmiş. Fotoğraflar üçe ayrılmış: modelin çalıştığı ders kitabı "
+                "yani eğitim kümesi, ara sınav yani doğrulama kümesi, ve en sonda bir kez yapılan final sınavı yani test kümesi. "
+                f"Hastalıklar eşit dağılmamış: ders kitabında {SOZ[en_cok]} için {ip[en_cok]} fotoğraf varken "
+                f"{SOZ[en_az]} için yalnız {ip[en_az]} fotoğraf var.")
 tiles = kareler("ornekler.png", "ornek", 1, 7)
 for j, c in enumerate(C.CLASSES):
     x = 0.9 + j * 1.66
@@ -690,10 +701,11 @@ kart(sl, 8.8, 4.35, 3.65, 1.95, buyuk=f"{ip[en_cok]} ↔ {ip[en_az]}", koyu=True
 # 5 — Etiket dönüşümü
 issue = S["label_issue_counts"]
 sl = slayt(B(1), "LabelMe çokgenlerinden YOLO-seg ve COCO'ya",
-           not_="(≈0:30) Hocanın Dikkat maddesi, çokgenlerin YOLO-seg ve COCO biçimlerine çevrilmesini istiyordu. Önce bozuk "
-                f"çokgenleri onardık: kendini kesen {issue['kendini_kesen:onarildi']}, görüntü dışına taşan {issue['goruntu_disi:kirpildi']} çokgen. "
-                "Sonra iki biçime çevirip tekrar maskeye dönüştürerek kendimizi denetledik. Ayrıca aynı veriyi Roboflow'a yükleyip "
-                "onun dışa aktarımıyla karşılaştırdık; çizimler neredeyse birebir örtüştü.")
+           not_="(≈0:30) Elle çizilen bölgeler bir dosya biçiminde kaydedilmiş, ama kullandığım modeller başka biçimler istiyor; "
+                "bir Word belgesini PDF'e çevirmek gibi düşünebilirsiniz. Çevirmeden önce bozuk çizimleri onardık: "
+                f"{issue['kendini_kesen:onarildi']} çizim kendi üstüne katlanıyordu, {issue['goruntu_disi:kirpildi']} çizim "
+                "fotoğrafın dışına taşıyordu. Sonra işimizi denetledik: her çizimi geri çevirip aslıyla üst üste koyduk, neredeyse "
+                "birebir tuttu. Aynı işi Roboflow adlı hazır bir araca da yaptırdık; sonuçlar yine neredeyse aynıydı.")
 for k, (u, b, g) in enumerate([
         ("ADIM 1", "Oku ve onar", f"Kendini kesen {issue['kendini_kesen:onarildi']} çokgen düzeltildi, görüntü dışına taşan {issue['goruntu_disi:kirpildi']} çokgen kırpıldı."),
         ("ADIM 2", "İki biçime çevir", "YOLO-seg (YOLO26 için) ve COCO (RF-DETR için); sınıf sırası iki biçimde aynı."),
@@ -713,10 +725,13 @@ yan_not(sl, 0.9, 5.85, 11.55, 0.7, "**Etiket hatası:** train/gray_mold1 “Blos
 
 # 6 — Sızıntı
 sl = slayt(B(1), "Kümeler arasında neredeyse aynı fotoğraflar var",
-           not_="(≈0:35) Bazı fotoğraflar birbirinin neredeyse aynısı; sınav sorusunun ders kitabında birebir çıkması gibi. "
-                "Her fotoğrafın algısal özetini, yani bir tür parmak izini çıkarıp karşılaştırdık. Test görüntülerinin %6,9'unun, "
-                "doğrulama görüntülerinin %35'inin eğitimde neredeyse aynısı var. Resmî bölmeyi koruduk ama bütün test skorlarını "
-                "bir de bu kopyalar çıkarılmış temiz test üzerinde verdik. Fark çok küçük çıktı.")
+           not_="(≈0:35) Burada önemli bir sorun yakaladık: bazı fotoğrafların neredeyse aynısı hem ders kitabında hem sınavda var. "
+                "Bu, sınav sorusunun kitapta birebir çıkması gibi; öğrenci anlamadan, ezberden doğru cevap verebilir. Her fotoğrafın "
+                "bir tür parmak izini çıkarıp karşılaştırdık. Final sınavında her 100 fotoğraftan yaklaşık "
+                f"{100 * dup['test_leaked'] / st['test']['n_images']:.0f} tanesinin, ara sınavda ise "
+                f"{100 * dup['val_leaked'] / st['val']['n_images']:.0f} tanesinin kitapta neredeyse aynısı var. Kurala uyup bölmeyi "
+                "değiştirmedik, ama bütün sonuçları bir de bu kopyalar çıkarılmış temiz sınavda hesapladık. Fark çok küçük çıktı; "
+                "yani sonuçlar ezberle şişmemiş.")
 tiles = kareler("sizinti_ornek.png", "sizinti", 2, 4)
 for j in range(4):
     for i in range(2):
@@ -733,10 +748,11 @@ kart(sl, 7.6, 5.35, 4.85, 1.25, koyu=True, cizgi=ACC, baslik=f"Çözüm: tüm te
 # 7 — Modeller
 ep_y = seg_epoch[YN] + seg_epoch[YS]
 sl = slayt(B(2), "Beş model, aynı veri ve aynı GPU",
-           not_="(≈0:35) Sınıflandırmada Ultralytics'in YOLO26 ailesinin iki boyunu, bölütlemede yine YOLO26'nın iki boyunu ve "
-                "dönüştürücü tabanlı RF-DETR'ı kullandık. Parametre sayısı modelin büyüklüğüdür. Modeller önceden eğitilmiş hâllerinden "
-                "başladı; başka sebzeleri tanımayı öğrenmiş birine çileği öğretmek gibi. "
-                "Eğitimde rastgelelik olduğu için her deneyi üç tohumla tekrarlayıp ortalamasını verdik.")
+           not_="(≈0:35) Model, öğrenen yapay zekâ programının kendisi. Fotoğrafa etiket koymak için YOLO adlı model ailesinin "
+                "küçük ve orta boyunu, hastalıklı yeri boyamak için yine YOLO'nun iki boyunu ve daha yeni bir yaklaşım olan RF-DETR'ı "
+                "kullandım. Tablodaki parametre sütunu modelin büyüklüğü; kabaca içindeki ayar düğmelerinin sayısı. Modeller sıfırdan "
+                "başlamadı: önce genel fotoğraflarla eğitilmiş hâllerini aldık. Bu, başka sebzeleri tanıyan birine çileği öğretmek "
+                "gibi, çok daha hızlı. Eğitimde şans payı olduğu için her deneyi üç kez tekrarlayıp ortalamasını aldık.")
 def ar(v):
     return f"{min(v)}–{max(v)}" if min(v) != max(v) else str(v[0])
 
@@ -759,10 +775,10 @@ kart(sl, 8.8, 4.3, 3.65, 1.45, baslik="Aynı donanım", cizgi=ACC,
 # 8 — Değerlendirme protokolü
 thr = sres[sres.alt_kume == "tum_test"].esik
 sl = slayt(B(2), "Ortak değerlendirme protokolü",
-           not_="(≈0:30) Adil karşılaştırma için üç bölütleme modelinin tahminini aynı kodla ölçtük. IoU, gerçek leke ile çizilen "
-                "alanın ortak kısmının birleşik alana oranıdır: tam örtüşme 1, hiç örtüşmeme 0. mAP50-95 en sıkı ölçüttür, sınırların "
-                "ne kadar hassas çizildiğini ölçer. Model seçimi ve güven eşiği doğrulama kümesiyle yapıldı; farkların tesadüf olup "
-                "olmadığını eşleştirilmiş testlerle sınadık.")
+           not_="(≈0:30) Modelin iyi boyayıp boyamadığını nasıl ölçüyoruz? Alttaki iki daireye bakın: düz çizgi gerçek hastalıklı "
+                "bölge, kesikli çizgi modelin boyadığı yer. Örtüşme puanı, ortak alanın toplam alana oranı: tam üst üste binerse 1, "
+                "hiç değmezse 0. Buna IoU diyoruz. mAP ise daha sıkı bir not; sınırların ne kadar hassas çizildiğini de puanlıyor. "
+                "Adil olsun diye üç modeli aynı kodla, aynı sınav kâğıdıyla ve aynı bilgisayarda ölçtük.")
 kart(sl, 0.9, 1.85, 5.6, 1.3, baslik="Sınıflandırma ölçütleri",
      govde="Doğruluk · sınıf bazında kesinlik / duyarlılık / F1 · karmaşıklık matrisi. Modeller McNemar testiyle eşli karşılaştırıldı.")
 kart(sl, 6.85, 1.85, 5.6, 1.3, baslik="Bölütleme ölçütleri", cizgi=ACC,
@@ -782,10 +798,12 @@ yazi(sl, 4.85, 5.15, 7.4, 1.3, ["**IoU = kesişim / birleşim**  (düz: gerçek 
 
 # 9 — CLS sonuçları
 sl = slayt(B(3, "Sınıflandırma"), "Küçük model yeterli; çözünürlük boyuttan önemli",
-           not_="(≈0:40) Tabloda üç tohumun ortalaması var. Küçük nano model, 3,5 kat büyük small modelden geride değil. McNemar "
-                "testi iki modelin aynı fotoğraflardaki doğru ve yanlışlarını karşılaştırıp farkın tesadüf olup olmadığını söyler: "
-                "iki tohumda fark yok, birinde nano lehine. Giriş çözünürlüğünü 224'ten 384'e çıkarmak ise en büyük kazancı getirdi. "
-                "Temiz testte skorlar yalnız yarım puan kadar düşük; sızıntı sonucu şişirmiyor.")
+           not_="(≈0:40) İlk görevin, yani fotoğrafa etiket koymanın sonuçları. Doğruluk, modelin kaç fotoğrafı doğru bildiği. "
+                f"Küçük model test fotoğraflarının {yuzde(nN[0], 1)}'ini doğru biliyor. İlginç olan şu: "
+                f"{f(cparam('yolo26s-cls') / cparam('yolo26n-cls'), 1)} kat büyük model daha iyi değil. Bunun şans olup olmadığını "
+                "bir istatistik testiyle sınadık; büyük model hiçbir denemede öne geçmedi. Asıl farkı fotoğrafı daha net, yani daha "
+                f"yüksek çözünürlükte vermek yarattı: doğruluk {yuzde(nR[0], 1)}'e çıktı. Kopyaların çıkarıldığı temiz sınavda da "
+                "sonuçlar neredeyse aynı.")
 satir, kalin = [], []
 best = {c: max(range(3), key=lambda i: cagg(*CLS_KOSUL[i][:2], c)[0]) for c in ("accuracy", "macro_f1")}
 for i, (m, im, ad) in enumerate(CLS_KOSUL):
@@ -810,9 +828,10 @@ kart(sl, 9.75, 3.9, 2.7, 1.65, buyuk=f(sec_acc, 3), koyu=True, cizgi=ACC,
 
 # 10 — CLS sınıf bazında + karmaşıklık
 sl = slayt(B(3, "Sınıflandırma"), "Zorluk meyve hastalıklarında",
-           not_="(≈0:30) Sınıf bazında bakınca çiçek yanıklığı ve yaprak küllemesi neredeyse kusursuz. En zor iki sınıf meyve "
-                f"hastalıkları: meyve küllemesi ve antraknoz. Meyve küllemesi fotoğraflarının yaklaşık {pct(pmf_gm, 0)}'sı kurşuni küf "
-                "sanılıyor; kırmızı meyvedeki beyaz toz örtüsü küfün grimsi tüylerine çok benziyor. 384 çözünürlük en çok bu sınıfa yaradı.")
+           not_="(≈0:30) Hangi hastalıklar kolay, hangileri zor? Grafikte her hastalığın başarı puanı var; 1'e yakınsa iyi. Çiçek "
+                "yanıklığı ve yaprak küllemesi neredeyse hiç karıştırılmıyor. En zorları meyve hastalıkları. Örneğin meyve küllemesi "
+                f"fotoğraflarının yaklaşık {yuzde(pmf_gm, 0)}'sı kurşuni küf sanılıyor. Bu anlaşılır bir hata: meyvedeki beyaz toz "
+                "tabakası, küfün grimsi tüylerine gerçekten çok benziyor. Fotoğrafı daha net vermek en çok bu hastalığa yaradı.")
 resim(sl, sekil_cls_f1(), 0.9, 1.75, 11.55, 3.75)
 pmf = C.CLASSES[i_pmf]
 yan_not(sl, 0.9, 5.7, 3.7, 0.9, f"**En kolay:** Blossom Blight ve PM Leaf (F1 ≥ {f(min(cf1('yolo26n-cls', 224, 'Blossom Blight'), cf1('yolo26n-cls', 224, 'Powdery Mildew Leaf')), 2)})")
@@ -822,10 +841,11 @@ yan_not(sl, 8.76, 5.7, 3.7, 0.9, f"**384 piksel:** PM Fruit F1 {f(cf1('yolo26n-c
 
 # 11 — SEG sonuç tablosu
 sl = slayt(B(3, "Bölütleme"), "RF-DETR her ölçütte önde, bedeli hız",
-           not_="(≈0:45) Bölütlemede RF-DETR dört doğruluk ölçütünün hepsinde en iyi ve tohumlar arası en kararlı model. "
-                "Bu üstünlük şans eseri değil: aynı fotoğraflar üzerinde eşleştirilmiş Wilcoxon testiyle üç tohumda da gösterdik. "
-                f"Buna karşılık YOLO26s'e göre yaklaşık {f(hiz_kat, 1)} kat yavaş ve {f(par_kat, 1)} kat büyük. "
-                "İki YOLO boyu arasındaki fark ise küçük.")
+           not_="(≈0:40) Şimdi ikinci görev: hastalıklı yeri boyamak. Tablodaki ilk dört sütun farklı başarı notları; hepsinde 1 en iyi. "
+                "RF-DETR dört notta da birinci ve üç denemede de en istikrarlı model. Bunun şans olmadığını, her fotoğrafta iki modeli "
+                "yan yana karşılaştıran bir istatistik testiyle gösterdik. Bedeli ise hız: RF-DETR orta boy YOLO'dan yaklaşık "
+                f"{f(hiz_kat, 1)} kat yavaş ve {f(par_kat, 1)} kat büyük. Yine de saniyede yaklaşık "
+                f"{1000 / seff.loc[RD, 'ms_uctan_uca']:.0f} fotoğraf işleyebiliyor. İki YOLO boyu arasındaki fark ise çok küçük.")
 satir = []
 for m in MODELLER:
     satir.append([AD[m], ms(*sagg(m, "mask_map50")), ms(*sagg(m, "mask_map50_95")), ms(*sagg(m, "miou")), ms(*sagg(m, "mdice")),
@@ -847,10 +867,11 @@ kart(sl, 9.75, 3.9, 2.7, 1.65, buyuk="n ≈ s", koyu=True, cizgi=ACC,
 # 12 — SEG grafikler: ölçütler + IoU dağılımı
 dz = {m: iou_dilim(m) for m in MODELLER}
 sl = slayt(B(3, "Bölütleme"), "Ölçütler ve görüntü başına başarı",
-           not_="(≈0:35) Soldaki grafik dört ölçütü yan yana gösteriyor; çizgiler üç tohum arasındaki oynamayı gösteriyor. "
-                "Sağdaki grafik test fotoğraflarını IoU'ya göre gruplara ayırıyor. RF-DETR fotoğrafların "
-                f"{pct(dz[RD][4], 0)}'sinde 0,9'un üstünde örtüşme yakalıyor, YOLO26s'te bu oran {pct(dz[YS][4], 0)}. "
-                f"Hiç örtüşme olmayan fotoğraf, yani lezyonu tamamen kaçırma, RF-DETR'da {pct(dz[RD][0], 0)}, YOLO26n'de {pct(dz[YN][0], 0)}.")
+           not_="(≈0:35) Soldaki grafik aynı notları çubuklarla gösteriyor; çubuğun üstündeki ince çizgi üç deneme arasındaki oynama, "
+                "kısaysa model istikrarlı. Sağdaki grafik test fotoğraflarını örtüşme puanına göre gruplara ayırıyor. En sağdaki grup "
+                f"neredeyse kusursuz boyamalar: RF-DETR'da her 100 fotoğraftan {100 * dz[RD][4]:.0f} tanesi burada, orta boy YOLO'da "
+                f"{100 * dz[YS][4]:.0f} tanesi. En soldaki grup ise hastalığın hiç bulunamadığı fotoğraflar: 100 fotoğrafta "
+                f"RF-DETR'da {100 * dz[RD][0]:.0f}, küçük YOLO'da {100 * dz[YN][0]:.0f} tane.")
 resim(sl, sekil_seg_olcutler(), 0.9, 1.75, 5.65, 3.75)
 resim(sl, sekil_seg_iou_dagilim(), 6.8, 1.75, 5.65, 3.75)
 yan_not(sl, 0.9, 5.75, 5.65, 0.85, "**(a)** Test ölçütleri, 3 tohum ortalaması ± std. RF-DETR dört ölçütte de önde ve en kararlı model.")
@@ -859,9 +880,11 @@ yan_not(sl, 6.8, 5.75, 5.65, 0.85, f"**(b)** Görüntü başına IoU. IoU ≥ 0,
 
 # 13 — Hız-doğruluk + eğitim eğrileri
 sl = slayt(B(3, "Bölütleme"), "Hız–doğruluk dengesi ve eğitim seyri",
-           not_="(≈0:30) Sol grafikte yukarı doğruluğu, sağa gitmek yavaşlığı gösteriyor; nokta büyüklüğü parametre sayısı. "
-                "Sağdaki eğriler doğrulama skorunun epoch'lara göre seyri. RF-DETR 15–20 epoch'ta doyuyor ve 40'lı epoch'larda "
-                "erken duruyor; YOLO koşularının çoğu ise 100 epoch sınırına ulaşıyor. Yani RF-DETR çok daha hızlı öğreniyor.")
+           not_="(≈0:30) Sol grafikte yukarı çıktıkça model daha doğru, sağa gittikçe daha yavaş; noktanın büyüklüğü modelin büyüklüğü. "
+                "Hiçbiri sol üst köşede değil: ya hızı ya doğruluğu seçiyoruz. Sağdaki eğriler eğitim boyunca ara sınav notunun nasıl "
+                "yükseldiğini gösteriyor; her adım, modelin bütün eğitim fotoğraflarını bir kez baştan sona görmesi. RF-DETR "
+                f"{min(seg_epoch[RD])}–{max(seg_epoch[RD])}. turda kendiliğinden duruyor, çünkü notu artık yükselmiyor. Altı YOLO "
+                f"eğitiminin {sum(e >= 100 for e in ep_y)} tanesi ise koyduğumuz 100 tur sınırına kadar yükselmeye devam ediyor.")
 resim(sl, sekil_seg_hiz(), 0.9, 1.75, 5.65, 3.75)
 resim(sl, sekil_seg_egri(), 6.8, 1.75, 5.65, 3.75)
 yan_not(sl, 0.9, 5.75, 5.65, 0.85, f"**(a)** Sunucuda en doğru sonuç için RF-DETR ({f(seff.loc[RD, 'ms_uctan_uca'], 0)} ms); "
@@ -877,13 +900,13 @@ if ornek:
     yolo_iyi = [c for y, r, c in iou if y > r + 0.02]
     en_fark = max(iou, key=lambda t: t[1] - t[0])
     sl = slayt(B(3, "Bölütleme"), "Örnek tahminler: tipik test görüntüleri",
-               not_="(≈0:25) Bunlar seçilmiş başarılı örnekler değil: her sınıfta, temiz testte RF-DETR'ın IoU'su sınıf ortancasına "
-                    "en yakın, yani tipik fotoğraf. Üst sıra elle çizilmiş gerçek maske, altında iki modelin maskesi. "
-                    f"Yedi örnekten {len(rf_iyi)} tanesinde RF-DETR açıkça daha iyi; en büyük fark {en_fark[2]} örneğinde"
-                    f" (IoU {f(en_fark[0], 2)} → {f(en_fark[1], 2)}): YOLO maskeyi komşu yaprağa taşırıyor. "
-                    + (f"{' ve '.join(yolo_iyi)} örnek{'ler' if len(yolo_iyi) > 1 else ''}inde ise YOLO daha iyi, kalan "
-                       f"{7 - len(rf_iyi) - len(yolo_iyi)} örnekte ikisi yakın: tek görüntüde sıra değişebiliyor, test ortalamasında değişmiyor."
-                       if yolo_iyi else ""))
+               not_="(≈0:30) Şimdi sayılar yerine gözle bakalım. Her sütun bir hastalık. En üstte doğru cevap, yani elle çizilen bölge; "
+                    "altında YOLO'nun, en altta RF-DETR'ın boyaması. Bu fotoğrafları en iyiler arasından seçmedim; her hastalık için "
+                    f"ortalama zorlukta bir fotoğraf aldım. Yedi örnekten {len(rf_iyi)} tanesinde RF-DETR açıkça daha iyi; en "
+                    f"çarpıcısı {SOZ[UZUN[en_fark[2]]]}: YOLO boyayı yandaki yaprağa da taşırıyor. "
+                    + (f"{' ve '.join(SOZ[UZUN[c]] for c in yolo_iyi).capitalize()} örnek{'ler' if len(yolo_iyi) > 1 else ''}inde "
+                       "ise YOLO biraz daha iyi. Yani tek tek fotoğraflarda sıra değişebiliyor, ama bütün sınavın ortalamasında "
+                       "RF-DETR önde." if yolo_iyi else ""))
     resim(sl, p, 0.9, 1.98, 11.55, 4.42)
     yazi(sl, 0.9, 1.62, 11.55, 0.3, "Seçim: her sınıftan, temiz testte RF-DETR IoU'su sınıf ortancasına en yakın görüntü (en iyi/en kötü değil). "
          "Satırlar: gerçek · YOLO26s · RF-DETR.", 11, renk=TEXT)
@@ -893,10 +916,14 @@ if ornek:
 pcl = {c: (spcm(YS, c, "iou"), spcm(RD, c, "iou")) for c in C.CLASSES}
 kaz = sorted(C.CLASSES, key=lambda c: pcl[c][1] - pcl[c][0], reverse=True)
 zor = min(C.CLASSES, key=lambda c: spcm(RD, c, "ap50_95"))
+kolay = sorted(C.CLASSES, key=lambda c: spcm(RD, c, "iou"), reverse=True)[:2]
 sl = slayt(B(4), "Sınıf bazında bölütleme başarısı",
-           not_="(≈0:30) Sınıf bazında piksel IoU. Yaprak küllemesi ve yaprak lekesi en kolay sınıflar. RF-DETR'ın YOLO'ya üstünlüğü "
-                f"en çok {SHORT[kaz[0]]} ve {SHORT[kaz[1]]} sınıflarında. Antraknoz üç model için de zor: en az örneğe sahip ve "
-                "sınıflandırmada da en çok karışan sınıflardan biri.")
+           not_="(≈0:30) Bu grafik her hastalık için örtüşme puanını ayrı gösteriyor. "
+                f"{SOZ[kolay[0]].capitalize()} ve {SOZ[kolay[1]]} en kolayları. "
+                f"RF-DETR en çok {SOZ[kaz[0]]} ve {SOZ[kaz[1]]} hastalıklarında fark yaratıyor. Sınırları hassas çizmeyi ölçen en "
+                f"sıkı notta ise en zoru {SOZ[zor]}"
+                + (": ders kitabında en az fotoğrafı olan hastalık bu. Az örnekle öğrenmek insan için de, model için de zor."
+                   if zor == en_az else "."))
 resim(sl, sekil_seg_sinif(), 0.9, 1.75, 11.55, 3.75)
 yan_not(sl, 0.9, 5.7, 3.7, 0.9, f"**RF-DETR'ın en büyük kazancı:** {SHORT[kaz[0]]} (IoU {f(pcl[kaz[0]][0], 2)} → {f(pcl[kaz[0]][1], 2)}) "
         f"ve {SHORT[kaz[1]]} ({f(pcl[kaz[1]][0], 2)} → {f(pcl[kaz[1]][1], 2)})")
@@ -906,10 +933,14 @@ yan_not(sl, 8.76, 5.7, 3.7, 0.9, f"**PM Fruit:** YOLO26n IoU {f(spcm(YN, 'Powder
 
 # 16 — Dikkat maddesi: meyve/yaprak karışması
 sl = slayt(B(4, "Dikkat maddesi"), "Meyve ↔ yaprak karışması iki görevde de düşük",
-           not_="(≈0:45) Hocanın ikinci Dikkat maddesi meyve ve yaprak hastalıklarının karışma oranını soruyordu. Karmaşıklık "
-                "matrislerini yaprak, meyve ve çiçek gruplarına topladık. Sınıflandırmada gruplar arası karışma yüzde 2 civarında ve "
-                "neredeyse hep yapraktan meyveye doğru; bazı fotoğraflarda yaprak ile meyve aynı kadrajda. Bölütlemede her leke kendi "
-                "bölgesiyle değerlendirildiği için karışma onda birin altına iniyor. Asıl zorluk aynı organdaki benzer hastalıklar.")
+           not_="(≈0:45) Hocamızın özellikle sorduğu bir konu vardı: model meyve hastalığını yaprak hastalığıyla karıştırıyor mu? "
+                "Kareli tablolar bunu gösteriyor: satırlar gerçek hastalık, sütunlar modelin tahmini; çapraz çizgideki koyu kareler "
+                "doğru cevaplar. Hastalıkları yaprak, meyve ve çiçek diye üç gruba topladık. Etiket koyma görevinde gruplar arası "
+                f"karışma yalnız {yuzde(cgk.loc['gruplar_arasi_toplam', 'yolo26n-cls'], 1)}; o da çoğunlukla yaprakla meyvenin "
+                "aynı karede olduğu fotoğraflarda. Boyama görevinde her leke kendi yerinde değerlendirildiği için bu oran RF-DETR'da "
+                f"{yuzde(sgk.loc['gruplar_arasi_toplam', RD], 2)}'e iniyor; en kötü modelde bile her bin lekeden en çok "
+                f"{math.ceil(1000 * sgk.loc['gruplar_arasi_toplam'].max())} tanesi. Yani model yaprakla meyveyi ayırabiliyor; asıl zorluk aynı "
+                "organdaki birbirine benzeyen hastalıklar.")
 cm_seg = sum(seg.load_instance_confusion(s_) for s_ in RUNS[RD])
 resim(sl, sekil_matris(cm_cls, "cls_matris", "(a) Sınıflandırma · YOLO26n-cls"), 0.9, 1.72, 3.95, 3.75, cerceve=True)
 resim(sl, sekil_matris(cm_seg, "seg_matris", "(b) Bölütleme · RF-DETR", "fazladan", "kaçırıldı"), 5.0, 1.72, 3.95, 3.75)
@@ -929,9 +960,11 @@ yan_not(sl, 0.9, 5.95, 11.55, 0.75, "Model organı doğru ayırıyor; asıl kar�
 
 # 17 — CLS en kötü 10
 sl = slayt(B(4, "Sınıflandırma"), "Sınıflandırma: en kötü 10 tahmin",
-           not_="(≈0:30) Seçilen modelin gerçek sınıfa en düşük olasılığı verdiği on test fotoğrafı. Dört hata türü var. Meyve "
-                "küllemesi ile kurşuni küfün benzerliği; ham meyvedeki antraknoz; iki yaprak lekesinin birbirine karışması; ve elle "
-                "tutulan, kalabalık arka planlı bir yaprak. Ayrıca on hata aslında sekiz farklı sahne: testte iki yakın kopya çifti var.")
+           not_="(≈0:30) Modelin en çok yanıldığı on fotoğrafa baktık; öğretmenin sınavda en çok yanlış yapılan soruları incelemesi "
+                "gibi. Yanlışların çoğu benzer meyve hastalıklarında: beyaz toz tabakası kurşuni küfe benziyor ve model bunda çok "
+                "emin bir şekilde yanılıyor. Bir de olgunlaşmamış yeşil meyvedeki hastalık var; eğitimde böyle örnek azdı. Biri iki "
+                "yaprak lekesinin karışması, biri de elde tutulan, arkası kalabalık bir yaprak. İlginç bir ayrıntı: bu on fotoğrafın "
+                "dördü aslında neredeyse aynı iki fotoğraf çifti.")
 tiles = kareler("cls_en_kotu10.png", "cls_kotu", 2, 5)
 for k, (_, r) in enumerate(cw10.iterrows()):
     i, j = divmod(k, 5)
@@ -950,10 +983,11 @@ tiles = kareler("seg_en_kotu10.png", "seg_kotu", 5, 6)
 w10_idx = {r.stem: k for k, r in sw10.iterrows()}
 sifir = {k: int((seg.load_per_image(seg.parse_run(k)).iou_goruntu == 0).sum()) for k in (SEC_Y, SEC_R)}
 sl = slayt(B(4, "Bölütleme"), "Bölütleme: en kötü 10 tahminde dört hata türü",
-           not_="(≈0:40) Her aileden doğrulamayla seçilen modelin ortalama IoU'su en düşük on test fotoğrafı; onunda da iki model "
-                "lezyonu tutturamamış. Burada her hata türünden bir örnek görüyorsunuz. Soluk yapraklardaki lekeler hiç çizilmiyor; "
-                "doğru bölge yanlış yaprak lekesi olarak boyanıyor, bu sınıflandırmadaki karışmanın aynısı; nadiren yaprak küf diye "
-                "boyanıyor; ve bazı fotoğraflarda etiket stili tutarsız: kimi zaman tek tek lekeler, kimi zaman bütün yaprak tek çokgen.")
+           not_="(≈0:40) Boyama görevinde de en kötü on fotoğrafa baktık; bunlarda iki model de hastalıklı yeri tutturamamış. Dört tür "
+                "hata var, her birinden bir örnek koydum. Birincisi: soluk, renksiz yapraktaki lekeler hiç fark edilmiyor. İkincisi: "
+                "doğru yer bulunuyor ama yanlış hastalık adıyla boyanıyor; ilk görevdeki karışmanın aynısı. Üçüncüsü: nadiren bir "
+                "yaprak meyve küfü diye boyanıyor. Dördüncüsü modelin değil, verinin sorunu: kimi fotoğrafta lekeler tek tek, kimisinde "
+                "bütün yaprak tek parça çizilmiş; hatta burada modelin bulduğu küf çizilmemiş olduğu için hata sayılıyor.")
 ornekler = [("Kaçırılan lezyon", "angular_leafspot397", "Soluk, düşük kontrastlı yaprakta iki model de hiçbir şey çizmedi."),
             ("Doğru bölge, yanlış yaprak lekesi", "leaf_spot497", "Leaf Spot → Angular Leafspot: sınıflandırmadaki karışmanın aynısı."),
             ("Organ dışı yanlış sınıf", "angular_leafspot355", "YOLO yaprağı Gray Mold diye boyadı (az görülen yaprak → meyve hatası)."),
@@ -975,10 +1009,11 @@ ACIKLAMA_SEG_KOTU = (f"Örnek düzeyinde asıl hata kaçırma: RF-DETR gerçek l
 
 # 19 — Sonuç
 sl = slayt(B(5), "Bulgular, öneri ve sınırlılıklar",
-           not_="(≈0:35) Özetle: sınıflandırmada küçük model yeterli, çözünürlük artışı en büyük kazancı getiriyor. Bölütlemede "
-                "RF-DETR daha doğru, YOLO daha hızlı ve hafif; hangisinin seçileceği uygulamaya bağlı. Meyve ile yaprak iki görevde de "
-                "nadiren karışıyor. Sonuçları yorumlarken sağdaki sınırlılıkları açıkça raporladık; daha tutarlı etiketleme ve "
-                "hiperparametre araması sonuçları iyileştirebilir. Dinlediğiniz için teşekkür ederim.")
+           not_="(≈0:35) Toparlayalım. Fotoğrafa etiket koymak için küçük model yeterli; modeli büyütmek yerine fotoğrafı daha net "
+                "vermek daha çok işe yarıyor. Hastalıklı yeri boyamakta RF-DETR daha başarılı ama daha yavaş ve büyük; YOLO ise hızlı "
+                "ve hafif. Bu yüzden öneri kullanım yerine göre değişiyor: fotoğraflar güçlü bir bilgisayarda incelenecekse RF-DETR, "
+                "telefonda anında sonuç gerekiyorsa YOLO. Meyve ve yaprak hastalıkları nadiren karışıyor. Çalışmanın sınırlarını da "
+                "açıkça yazdık; özellikle daha tutarlı etiketler sonuçları iyileştirebilir. Dinlediğiniz için teşekkür ederim.")
 bul = [f"**Sınıflandırma:** nano model small'dan kötü değil; 384 piksel doğruluğu {f(nN[0], 3)} → {f(nR[0], 3)} çıkardı.",
        f"**Bölütleme:** RF-DETR mAP50-95 {f(mR[0], 3)} ↔ YOLO26s {f(mS[0], 3)}; anlamlı fark (Wilcoxon), {f(hiz_kat, 1)} kat yavaş.",
        f"**Dikkat maddesi:** meyve ↔ yaprak karışması CLS'de {pct(cgk.loc['gruplar_arasi_toplam', 'yolo26n-cls'])}, SEG'de ≤ {pct(sgk.loc['gruplar_arasi_toplam'].max(), 2)}.",
@@ -996,7 +1031,8 @@ for k, (b, g) in enumerate([("Sızıntılı doğrulama", f"Doğrulamanın en az 
     kart(sl, 0.9 + k * 3.95, 5.4, 3.6, 1.3, baslik=b, govde=g, cizgi=ACC, baslik_size=14, govde_size=11)
 
 # 20 — Kaynakça
-sl = slayt(B(5), "Kaynakça", not_="(Gerekirse) Kullanılan veri kümesi, modeller ve istatistik yöntemlerinin kaynakları.")
+sl = slayt(B(5), "Kaynakça", not_="(Gerekirse) Bu sayfada kullandığım veri kümesinin, modellerin ve yöntemlerin kaynakları var. Kodların ve "
+                         "çalıştırılabilir defterlerin hepsi GitHub'da herkese açık.")
 KAY = ["Afzaal, U., Bhattarai, B., Pandeya, Y. R., Lee, J. (2021). An instance segmentation model for strawberry diseases based on Mask R-CNN. Sensors, 21(19), 6565.",
        "Afzaal, U. (2021). Strawberry Disease Detection Dataset [Veri kümesi]. Kaggle.",
        "Jocher, G., Qiu, J., Chaurasia, A. Ultralytics YOLO (YOLO26), sürüm 8.4 [Yazılım]. github.com/ultralytics/ultralytics",

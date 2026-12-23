@@ -65,18 +65,23 @@ for i, sl in enumerate(pr.slides, 1):
 
 # A4 dikey, inç cinsinden yerleşim
 W, H, KENAR = 8.27, 11.69, 0.75
-IMG_W = 5.0
-IMG_H = IMG_W * slaytlar[0]["img"].shape[0] / slaytlar[0]["img"].shape[1]
+ORAN = slaytlar[0]["img"].shape[0] / slaytlar[0]["img"].shape[1]
 SATIR, KAR = 0.205, 92                      # 11 pt satır aralığı (inç), satır başına yaklaşık karakter
 
 with PdfPages(OUT) as pp:
     for s0 in range(0, N, 2):
+        # Uzun notlu sayfalarda slayt görüntüsü küçülür (en çok 5,0 inç genişlik), iki slayt yine aynı sayfaya sığar
+        cift = slaytlar[s0:s0 + 2]
+        n_satir = sum(len(textwrap.wrap(s["not_"], KAR) or [""]) for s in cift)
+        bos = H - KENAR - 0.45 - 0.75 - len(cift) * (0.3 + 0.18 + 0.38) - n_satir * SATIR
+        IMG_H = min(5.0 * ORAN, bos / len(cift))
+        IMG_W = IMG_H / ORAN
         fig = plt.figure(figsize=(W, H))
         y = H - KENAR                               # yukarıdan aşağı çizim imleci (inç)
         fig.text(KENAR / W, y / H, f"{YAZAR} · Konuşmacı notları", fontsize=9, color=SOLUK, va="top")
         fig.text(1 - KENAR / W, y / H, f"toplam ≈ {_sure(toplam)} dk", fontsize=9, color=SOLUK, va="top", ha="right")
         y -= 0.45
-        for s in slaytlar[s0:s0 + 2]:
+        for s in cift:
             fig.text(KENAR / W, y / H, f"{s['no']} / {N}", fontsize=12, color=ACC, weight="bold", va="top")
             fig.text((KENAR + 0.75) / W, y / H, s["baslik"], fontsize=12, color=NAVY, weight="bold", va="top")
             sag = f"≈ {_sure(s['sure'])}  ·  bitince {_sure(s['toplam'])}" if s["sure"] else "süre ayrılmadı"
