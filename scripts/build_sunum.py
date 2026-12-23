@@ -193,9 +193,10 @@ assert nR[0] > nN[0] > nS[0] and mcn.p_degeri.min() < 0.01 and sorted(mcn.p_dege
 
 
 # ================================================================ şekiller
-def _kaydet(fig, ad):
-    p = SFIG / f"{ad}.png"
-    fig.savefig(p, dpi=220, bbox_inches="tight")
+def _kaydet(fig, ad, foto=False):
+    """Grafikler PNG; fotoğraf ağırlıklı şekiller JPEG (sunum ve PDF küçük kalsın)."""
+    p = SFIG / f"{ad}.{'jpg' if foto else 'png'}"
+    fig.savefig(p, dpi=220, bbox_inches="tight", **({"pil_kwargs": {"quality": 88}} if foto else {}))
     plt.close(fig)
     return p
 
@@ -397,11 +398,12 @@ def sekil_ornek_tahminler():
     gt = seg.load_gt("test")
     fn = {im["id"]: im["file_name"] for im in gt["images"]}
     secim = []
-    for c in ["Angular Leafspot", "Leaf Spot", "Powdery Mildew Leaf", "Gray Mold", "Powdery Mildew Fruit", "Blossom Blight"]:
+    for c in ["Angular Leafspot", "Leaf Spot", "Powdery Mildew Leaf", "Anthracnose Fruit Rot", "Gray Mold", "Powdery Mildew Fruit",
+              "Blossom Blight"]:
         aday = pr[(pr.gercek_siniflar == c) & pr.temiz]
         aday = aday.assign(fark=(aday.iou_goruntu - aday.iou_goruntu.median()).abs()).sort_values("fark")
         secim.append(aday.index[0])                              # sınıfın medyan IoU'suna en yakın görüntü: "tipik" örnek
-    fig, axes = plt.subplots(3, len(secim), figsize=(2.2 * len(secim), 6.9))
+    fig, axes = plt.subplots(3, len(secim), figsize=(2.05 * len(secim), 6.6))
 
     def bindir(img, sem, a=.55):
         o = np.asarray(img, float) / 255
@@ -425,7 +427,8 @@ def sekil_ornek_tahminler():
                 ax.set_ylabel(["Gerçek", "YOLO26s", "RF-DETR"][i], fontsize=12, fontweight="bold")
         axes[0, j].set_title(f"{SHORT[pr.loc[iid].gercek_siniflar]}\ngerçek", fontsize=10, fontweight="normal")
     plt.tight_layout()
-    return _kaydet(fig, "seg_ornek_tahminler"), secim
+    iou = [(py.loc[i].iou_goruntu, pr.loc[i].iou_goruntu, SHORT[pr.loc[i].gercek_siniflar]) for i in secim]
+    return _kaydet(fig, "seg_ornek_tahminler", foto=True), iou
 
 
 # ================================================================ slayt araçları
@@ -868,12 +871,21 @@ yan_not(sl, 6.8, 5.75, 5.65, 0.85, f"**(b)** RF-DETR {min(seg_epoch[RD])}–{max
 # 14 — Örnek tahminler (ham tahminler varsa)
 ornek = sekil_ornek_tahminler()
 if ornek:
-    p, secim = ornek
+    p, iou = ornek
+    rf_iyi = [c for y, r, c in iou if r > y + 0.02]
+    yolo_iyi = [c for y, r, c in iou if y > r + 0.02]
+    en_fark = max(iou, key=lambda t: t[1] - t[0])
     sl = slayt(B(3, "Bölütleme"), "Örnek tahminler: tipik test görüntüleri",
-               not_="(≈0:25) Bunlar seçilmiş başarılı örnekler değil, her sınıfta RF-DETR'ın IoU'su sınıf ortancasına en yakın, yani "
-                    "tipik test fotoğrafları. Üst sıra elle çizilmiş gerçek maske, altında iki modelin çizdiği maske. RF-DETR lekelerin "
-                    "sınırını daha sıkı izliyor; YOLO bazı küçük lekeleri atlıyor ya da birleştiriyor.")
-    resim(sl, p, 0.9, 1.75, 11.55, 4.65)
+               not_="(≈0:25) Bunlar seçilmiş başarılı örnekler değil: her sınıfta, temiz testte RF-DETR'ın IoU'su sınıf ortancasına "
+                    "en yakın, yani tipik fotoğraf. Üst sıra elle çizilmiş gerçek maske, altında iki modelin maskesi. "
+                    f"Yedi örnekten {len(rf_iyi)} tanesinde RF-DETR açıkça daha iyi; en büyük fark {en_fark[2]} örneğinde"
+                    f" (IoU {f(en_fark[0], 2)} → {f(en_fark[1], 2)}): YOLO maskeyi komşu yaprağa taşırıyor. "
+                    + (f"{' ve '.join(yolo_iyi)} örnek{'ler' if len(yolo_iyi) > 1 else ''}inde ise YOLO daha iyi, kalan "
+                       f"{7 - len(rf_iyi) - len(yolo_iyi)} örnekte ikisi yakın: tek görüntüde sıra değişebiliyor, test ortalamasında değişmiyor."
+                       if yolo_iyi else ""))
+    resim(sl, p, 0.9, 1.98, 11.55, 4.42)
+    yazi(sl, 0.9, 1.62, 11.55, 0.3, "Seçim: her sınıftan, temiz testte RF-DETR IoU'su sınıf ortancasına en yakın görüntü (en iyi/en kötü değil). "
+         "Satırlar: gerçek · YOLO26s · RF-DETR.", 11, renk=TEXT)
     renk_cipleri(sl, 0.9, 6.5, C.CLASSES)
 
 # 15 — Sınıf bazında IoU
@@ -1020,7 +1032,16 @@ if "--pdf" in sys.argv:
     pdf = OUT.with_suffix(".pdf")
     pdf.unlink(missing_ok=True)
     subprocess.run(["open", "-a", "Microsoft PowerPoint", str(OUT)], check=True)
-    time.sleep(8)
-    subprocess.run(["osascript", "-e", f'tell application "Microsoft PowerPoint" to save active presentation in (POSIX file "{pdf}") as save as PDF',
-                    "-e", 'tell application "Microsoft PowerPoint" to close active presentation saving no'], check=True)
+    for _ in range(60):  # PowerPoint dosyayı açana kadar bekle (en çok ~2 dk)
+        time.sleep(2)
+        r = subprocess.run(["osascript", "-e", 'tell application "Microsoft PowerPoint" to count presentations'],
+                           capture_output=True, text=True)
+        if r.stdout.strip() not in ("", "0"):
+            break
+    time.sleep(3)
+    # Büyük görseller dışa aktarımı uzatabiliyor: AppleScript'in varsayılan 2 dk sınırı yerine 10 dk.
+    subprocess.run(["osascript", "-e", "with timeout of 600 seconds",
+                    "-e", f'tell application "Microsoft PowerPoint" to save active presentation in (POSIX file "{pdf}") as save as PDF',
+                    "-e", 'tell application "Microsoft PowerPoint" to close active presentation saving no',
+                    "-e", "end timeout"], check=True)
     print(f"✓ {pdf.relative_to(ROOT)}")

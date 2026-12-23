@@ -12,7 +12,7 @@ sunum:
   pptx: rapor/sunum.pptx
   pdf: rapor/sunum.pdf
   uretici: scripts/build_sunum.py
-  not: "Düzenlenebilir PowerPoint, konuşmacı notlarıyla (≈10 dk). Sayılar raporlarla aynı dosyalardan okunur."
+  not: "Düzenlenebilir PowerPoint, 20 slayt, konuşmacı notlarıyla (≈10 dk). Sayılar raporlarla aynı dosyalardan okunur."
 
 teslimler:
   - ad: "1. rapor — Sınıflandırma (CLS)"

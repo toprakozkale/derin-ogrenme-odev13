@@ -11,8 +11,9 @@ başka bilgisayara taşınmaz; **bu proje hakkında bilinmesi gereken her şey b
 sunum dosyası depoda yok). Depo public, site yayında. Issue #4, #9, #14 kapatıldı → **açık iş yok.** Aşağısı 22 Kas'taki durum (tarihçe).
 Olası sonraki işler yalnız kullanıcı isterse: hocanın geri bildirimi, depoyu yeniden private yapmak, Vercel sitesini kaldırmak.
 **23 Ara (öğleden sonra):** sunum betikle yeniden yazıldı: `scripts/build_sunum.py` → `rapor/sunum.pptx` + `.pdf` (`--pdf`, PowerPoint ile;
-19 slayt, düzenlenebilir, notlar ≈ 9,5 dk, sayılar raporlarla aynı dosyalardan). Site/panel "ödev tamamlandı" gösteriyor (`durum.yaml` → `tamamlandi`, `sunum`).
-Örnek tahmin slaytı, ham tahminler (`runs/seg/preds/*_test.json.gz`, yalnız Drive'da) yerele gelirse kendiliğinden eklenir.
+20 slayt, düzenlenebilir, notlar ≈ 10 dk, sayılar raporlarla aynı dosyalardan). Site/panel "ödev tamamlandı" gösteriyor (`durum.yaml` → `tamamlandi`, `sunum`).
+Örnek tahmin slaytı (14.) seçilen iki koşunun ham tahminlerini ister: `runs/seg/preds/ana_{yolo26s-seg,rfdetr-seg-small}_im480_s1_test.json.gz`
+(git dışı; MacBook'ta var, başka makinede Drive `odev13/runs/seg/preds`'ten indir) — yoksa betik o slaytı atlar.
 
 **Son güncelleme: 22 Kasım 2026 (öğle).** Teslimler: 1. rapor (CLS) **24 Kasım 23:59** · 2. rapor (SEG) **8 Aralık 23:59**.
 

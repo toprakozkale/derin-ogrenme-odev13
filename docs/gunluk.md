@@ -21,7 +21,13 @@ Panelde **İlerleme Günlüğü** sayfasında gösterilir. Buradaki her sayı ge
   görüntü başına IoU dağılımı (IoU ≥ 0,9: RF-DETR %49, YOLO26s %37, YOLO26n %34; IoU = 0: %5 / %7 / %9 — üç tohum toplamı),
   hız–doğruluk, doğrulama eğrileri, sınıf bazında IoU, en kötü 10'dan dört hata türü.
 - Dersin sorumlusunun unvanı sunumda "Doç. Dr." (sınıf arkadaşının sunumundan; raporlarda unvan yok).
-- Tipik örnek tahmin slaytı betikte hazır ama ham tahminler (`runs/seg/preds/*_test.json.gz`) yalnız Drive'da olduğu için eklenmedi.
+- **Örnek tahmin slaytı eklendi (14. slayt; sunum 20 slayt, notlar ≈ 10 dk):** kullanıcı val ile seçilen iki koşunun ham test
+  tahminlerini Drive'dan indirdi (`ana_yolo26s-seg_im480_s1`, `ana_rfdetr-seg-small_im480_s1` → `runs/seg/preds/*_test.json.gz`, git dışı).
+  Doğrulama: bu dosyalardan yeniden hesaplanan maske mAP50-95 `results.csv` ile birebir aynı (0,630453 / 0,688562).
+  Seçim: her sınıftan, temiz testte RF-DETR görüntü IoU'su sınıf ortancasına en yakın görüntü (tipik örnek, en iyi/en kötü değil).
+  Bu yedi örnekte RF-DETR 3'ünde açıkça iyi (en büyük fark PM Leaf 0,60 → 0,96), YOLO26s 2'sinde (Anthracnose, Gray Mold), 2'si yakın.
+- PowerPoint'ten PDF alma: büyük PNG'de aktarım AppleScript süresini aşıyordu → örnek şekli JPEG, süre sınırı 10 dk,
+  betik PowerPoint dosyayı açana kadar bekliyor.
 - **Site:** Genel Bakış geri sayım yerine "Ödev tamamlandı" kutusu ve "teslim edildi" gösteriyor; Raporlar sayfasında sunum
   (PDF görüntüleme + .pptx indirme). Panelde de aynı (`docs/durum.yaml` → `tamamlandi`, `sunum`). Vercel'e git dışındaki bir
   kopyadan `vercel deploy --prod --project cilek-hastaligi-odev13` ile yüklendi; canlıda `/`, `/raporlar`, sunum dosyaları 200, `/CLAUDE.md` 404.
