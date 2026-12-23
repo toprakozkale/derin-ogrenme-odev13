@@ -6,6 +6,7 @@ Sunuma özel şekiller rapor/figures/sunum/ altına çizilir; rapordaki şekille
 
     .venv/bin/python scripts/build_sunum.py          # → rapor/sunum.pptx
     .venv/bin/python scripts/build_sunum.py --pdf    # + PowerPoint ile rapor/sunum.pdf (macOS, PowerPoint gerekir)
+                                                     #   ve konuşmacı notları rapor/sunum_notlar.pdf (build_sunum_notlar.py)
 
 Örnek tahmin slaytı yalnız val ile seçilen iki koşunun test tahminleri (runs/seg/preds/*_test.json.gz, Drive'dan) yerelde
 varsa eklenir.
@@ -1045,3 +1046,4 @@ if "--pdf" in sys.argv:
                     "-e", 'tell application "Microsoft PowerPoint" to close active presentation saving no',
                     "-e", "end timeout"], check=True)
     print(f"✓ {pdf.relative_to(ROOT)}")
+    subprocess.run([sys.executable, str(ROOT / "scripts/build_sunum_notlar.py")], check=True)  # → rapor/sunum_notlar.pdf

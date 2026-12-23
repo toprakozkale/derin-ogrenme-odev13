@@ -11,6 +11,7 @@ sunum:
   ad: "Sunum — iki raporun 10 dakikalık özeti"
   pptx: rapor/sunum.pptx
   pdf: rapor/sunum.pdf
+  notlar: rapor/sunum_notlar.pdf
   uretici: scripts/build_sunum.py
   not: "Düzenlenebilir PowerPoint, 20 slayt, konuşmacı notlarıyla (≈10 dk). Sayılar raporlarla aynı dosyalardan okunur."
 

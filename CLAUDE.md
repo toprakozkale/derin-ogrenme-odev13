@@ -14,6 +14,7 @@ Olası sonraki işler yalnız kullanıcı isterse: hocanın geri bildirimi, depo
 20 slayt, düzenlenebilir, notlar ≈ 10 dk, sayılar raporlarla aynı dosyalardan). Site/panel "ödev tamamlandı" gösteriyor (`durum.yaml` → `tamamlandi`, `sunum`).
 Örnek tahmin slaytı (14.) seçilen iki koşunun ham tahminlerini ister: `runs/seg/preds/ana_{yolo26s-seg,rfdetr-seg-small}_im480_s1_test.json.gz`
 (git dışı; MacBook'ta var, başka makinede Drive `odev13/runs/seg/preds`'ten indir) — yoksa betik o slaytı atlar.
+Konuşmacı notları ayrıca `rapor/sunum_notlar.pdf` (`scripts/build_sunum_notlar.py`; `--pdf` ile kendiliğinden üretilir).
 
 **Son güncelleme: 22 Kasım 2026 (öğle).** Teslimler: 1. rapor (CLS) **24 Kasım 23:59** · 2. rapor (SEG) **8 Aralık 23:59**.
 
@@ -138,7 +139,7 @@ scripts/        prepare_data.py (Aşama 1'i koşar) · build_notebook_01.py / _0
                 _nb_common.py (notebook'ların ortak Colab kurulum hücresi) · import_runs.py (Drive'dan inen sonuç zip'ini runs/'a alır)
                 make_cls_figures.py / make_seg_figures.py (runs/cls, runs/seg'den rapor şekilleri + tutarlılık denetimi)
                 build_rapor1.py / build_rapor2.py (+ _rapor_ortak.py): raporların .docx'i (sayılar betikle) · build_site.py (Vercel statik site)
-                build_sunum.py: sunum .pptx (+ --pdf), şekilleri rapor/figures/sunum/
+                build_sunum.py: sunum .pptx (+ --pdf), şekilleri rapor/figures/sunum/ · build_sunum_notlar.py: konuşmacı notları PDF
                 prepare_roboflow_upload.py (ham veriden data/roboflow_upload/{train,valid,test})
 notebooks/      01_veri_hazirlama.ipynb (çıktılı; Mac + Colab'da çalıştı) · 02_siniflandirma.ipynb (Colab'da çalıştı, 11 Kas)
                 03_segmentasyon.ipynb (12 Kas; yerel duman testi geçti, Colab'da çalıştırılacak — #11)

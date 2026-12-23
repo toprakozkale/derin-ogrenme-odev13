@@ -177,13 +177,15 @@ def raporlar() -> str:
            'üretilir: bütün sayılar sonuç dosyalarından okunur, elle sayı yazılmaz.</div>']
     su = DURUM.get("sunum")
     if su and (ROOT / su["pdf"]).exists():
-        for k in ("pdf", "pptx"):
-            if (ROOT / su[k]).exists():
+        for k in ("pdf", "pptx", "notlar"):
+            if k in su and (ROOT / su[k]).exists():
                 shutil.copy2(ROOT / su[k], SITE / "rapor" / Path(su[k]).name)
         pdf_ad, pptx_ad = Path(su["pdf"]).name, Path(su["pptx"]).name
         out.append(f'<h2>{esc(su["ad"])}</h2><p class="alt">{esc(su["not"])}</p>'
                    f'<p><a class="dugme" href="rapor/{pdf_ad}">Sunumu aç (PDF)</a>'
-                   f'<a class="dugme ikincil" href="rapor/{pptx_ad}">PowerPoint dosyasını indir</a></p>'
+                   f'<a class="dugme ikincil" href="rapor/{pptx_ad}">PowerPoint dosyasını indir</a>'
+                   + (f'<a class="dugme ikincil" href="rapor/{Path(su["notlar"]).name}">Konuşmacı notları (PDF)</a>'
+                      if "notlar" in su and (ROOT / su["notlar"]).exists() else "") + '</p>'
                    f'<object class="pdf" data="rapor/{pdf_ad}" type="application/pdf">'
                    f'<p>Tarayıcınız PDF\'i gösteremiyor: <a href="rapor/{pdf_ad}">indirin</a>.</p></object>')
     for r in DURUM["raporlar"]:

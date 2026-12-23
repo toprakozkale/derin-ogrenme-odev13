@@ -37,12 +37,13 @@ su = d.get("sunum")
 if su:
     with st.expander(f"🎤 {su['ad']}", expanded=False):
         st.caption(f"{su['not']} Üretici: `{su['uretici']}`")
-        k = st.columns(2)
+        k = st.columns(3)
         for col, anahtar, etiket, mime in ((k[0], "pdf", "📄 Sunum PDF", "application/pdf"),
+                                           (k[2], "notlar", "🗒️ Konuşmacı notları (PDF)", "application/pdf"),
                                            (k[1], "pptx", "📊 PowerPoint (.pptx)",
                                             "application/vnd.openxmlformats-officedocument.presentationml.presentation")):
-            yol = ROOT / su[anahtar]
-            if yol.exists():
+            yol = ROOT / su.get(anahtar, "-")
+            if anahtar in su and yol.exists():
                 col.download_button(etiket, yol.read_bytes(), file_name=yol.name, mime=mime)
 
 sec = st.segmented_control("Rapor", [r["ad"] for r in raporlar], default=raporlar[0]["ad"])

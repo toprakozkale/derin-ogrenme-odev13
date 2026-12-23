@@ -26,6 +26,9 @@ Panelde **İlerleme Günlüğü** sayfasında gösterilir. Buradaki her sayı ge
   Doğrulama: bu dosyalardan yeniden hesaplanan maske mAP50-95 `results.csv` ile birebir aynı (0,630453 / 0,688562).
   Seçim: her sınıftan, temiz testte RF-DETR görüntü IoU'su sınıf ortancasına en yakın görüntü (tipik örnek, en iyi/en kötü değil).
   Bu yedi örnekte RF-DETR 3'ünde açıkça iyi (en büyük fark PM Leaf 0,60 → 0,96), YOLO26s 2'sinde (Anthracnose, Gray Mold), 2'si yakın.
+- **Konuşmacı notları PDF'i (kullanıcı isteği):** `scripts/build_sunum_notlar.py` → `rapor/sunum_notlar.pdf` (A4, 10 sayfa,
+  sayfa başına iki slayt: slayt görüntüsü, notu, ayrılan süre ve o slayt bitince geçen toplam süre). `build_sunum.py --pdf` bunu
+  da üretir. Site (Raporlar) ve panelde indirme bağlantısı var.
 - PowerPoint'ten PDF alma: büyük PNG'de aktarım AppleScript süresini aşıyordu → örnek şekli JPEG, süre sınırı 10 dk,
   betik PowerPoint dosyayı açana kadar bekliyor.
 - **Site:** Genel Bakış geri sayım yerine "Ödev tamamlandı" kutusu ve "teslim edildi" gösteriyor; Raporlar sayfasında sunum
