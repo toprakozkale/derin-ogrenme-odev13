@@ -6,6 +6,16 @@ Panelde **İlerleme Günlüğü** sayfasında gösterilir. Buradaki her sayı ge
 
 ---
 
+## 23 Aralık 2026 — Teslim tamamlandı (kayıt)
+
+- Kullanıcı **iki raporu ve sunumu hocaya gönderdiğini bildirdi** (23 Ara). Gönderim tarihleri ve gönderilen son PDF/sunum
+  sürümleri depoda kayıtlı değil: 22 Kas'tan sonra depoya yeni commit yok, sunum dosyası depoda bulunmuyor.
+  Depodaki `rapor/rapor1_cls.pdf` ve `rapor/rapor2_seg.pdf` 22 Kas taslaklarıdır; kullanıcı Word'de düzeltme yaptıysa gönderilen sürüm farklı olabilir.
+- Denetlenen (23 Ara): GitHub deposu **public** (Colab linkleri herkes için açık, #4), statik site https://cilek-hastaligi-odev13.vercel.app yanıt veriyor (200).
+- Issue #4, #9 ve #14 kapatıldı; panelin ilerleme durumu tamam olarak güncellendi. Ödevin bütün aşamaları bitti.
+
+---
+
 ## 22 Kasım 2026 (akşam) — Ödev metnine göre eksik denetimi, SEG şekilleri, 2. rapor taslağı, statik site (#12, #14)
 
 **Ödev metnine (`docs/Derin_Ogrenme_Odev_Gorevleri.pdf`) göre denetim**

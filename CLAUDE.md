@@ -7,6 +7,10 @@ başka bilgisayara taşınmaz; **bu proje hakkında bilinmesi gereken her şey b
 ---
 
 ## 0. Kaldığımız yer — yeni oturumda önce bunu oku
+**23 Aralık 2026: ÖDEV TESLİM EDİLDİ.** Kullanıcı iki raporu ve sunumu hocaya gönderdiğini bildirdi (tarihler kayıtlı değil;
+sunum dosyası depoda yok). Depo public, site yayında. Issue #4, #9, #14 kapatıldı → **açık iş yok.** Aşağısı 22 Kas'taki durum (tarihçe).
+Olası sonraki işler yalnız kullanıcı isterse: hocanın geri bildirimi, depoyu yeniden private yapmak, Vercel sitesini kaldırmak.
+
 **Son güncelleme: 22 Kasım 2026 (öğle).** Teslimler: 1. rapor (CLS) **24 Kasım 23:59** · 2. rapor (SEG) **8 Aralık 23:59**.
 
 > **Durum (22 Kas akşam):** bütün deneyler bitti; **iki rapor taslağı hazır** (`rapor/rapor1_cls.pdf` 4 s., `rapor/rapor2_seg.pdf` 5 s.;
@@ -281,17 +285,17 @@ Bir iş bitince: ilgili issue'yu kapat, `docs/durum.yaml` + `docs/gunluk.md` + b
 | 1 | [Karar] Sızıntı: resmi bölme + temiz test onayı | ✅ onaylandı, kapandı (11 Kas) |
 | 2 | Roboflow çapraz kontrolü | ✅ kapandı (11 Kas) |
 | 3 | 01 notebook'u Colab'da çalıştır | ✅ kapandı (11 Kas) |
-| 4 | [Karar] Hocanın çalıştırabileceği Colab linki (private depo) | ✅ karar (22 Kas): teslim günü public; defterler misafir kipine hazır — public yapma işi teslim günü |
+| 4 | [Karar] Hocanın çalıştırabileceği Colab linki (private depo) | ✅ kapandı (23 Ara): depo public, defterler misafir kipinde |
 | 5 | 02 notebook'u + yerel duman testi | ✅ kapandı (11 Kas) |
 | 6 | Colab: CLS eğitimleri | ✅ kapandı (11 Kas bitti, 12 Kas içe alındı) |
 | 7 | CLS sonuç analizi + en kötü 10 yorumları | ✅ 1. rapor taslağında, kapandı (22 Kas) |
 | 8 | Panel CLS sayfası | ✅ kapandı (12 Kas, gerçek sonuçla kontrol edildi) |
-| 9 | 1. rapor — 24 Kasım | taslak hazır (22 Kas, 4 sayfa PDF) — kullanıcı okuyacak |
+| 9 | 1. rapor — 24 Kasım | ✅ gönderildi (kullanıcı bildirdi, 23 Ara), kapandı |
 | 10 | 03 segmentasyon notebook'u + yerel duman testi | ✅ kapandı (12 Kas) |
 | 11 | Colab: SEG eğitimleri (YOLO26-seg n/s, RF-DETR Seg Small) | ✅ 9/9 bitti, içe alındı, kapandı (22 Kas) |
 | 12 | SEG sonuçları: karşılaştırma + hata analizi | ✅ 2. rapor taslağında, kapandı (22 Kas) |
 | 13 | Panel: Segmentasyon sayfası | ✅ gerçek sonuçlarla denetlendi, kapandı (22 Kas) |
-| 14 | 2. rapor + sunum — 8 Aralık | rapor taslağı hazır (22 Kas, 5 s.); sunum yok |
+| 14 | 2. rapor + sunum — 8 Aralık | ✅ gönderildi (kullanıcı bildirdi, 23 Ara), kapandı |
 | 15 | Mac mini kurulumu | ✅ kapandı (12 Kas): klon `~/Desktop/derin-ogrenme-odev13` (§5'teki addan farklı), Python 3.13.18, veri hazır (temiz test 692), testler geçti, panel açıldı. Disk ~16 GB boş — dikkat |
 
 ## 8. Sık komutlar

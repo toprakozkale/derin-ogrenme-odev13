@@ -15,7 +15,7 @@ puanlama:
     not: "İndirme, denetim, dönüşüm, doğrulama, sızıntı analizi ve Roboflow çapraz kontrolü tamam (Mac + Colab'da aynı sonuç)."
   - bilesen: "Sınıflandırma deneyi"
     agirlik: 20
-    durum: devam
+    durum: tamam
     not: "9 eğitim Colab T4'te bitti (~2 sa). Test doğruluğu (3 seed ort.): nano 0,915, small 0,904, nano-384 0,934; sonuç yorumu 1. rapor taslağında (22 Kas)."
   - bilesen: "Segmentasyon karşılaştırması (YOLO-seg ve RF-DETR)"
     agirlik: 25
@@ -27,8 +27,8 @@ puanlama:
     not: "Meyve/yaprak karışması: CLS %2,1–2,4, SEG %0,03–0,28. En kötü 10 tahmin hem CLS hem SEG için görselli ve hata türlerine ayrılarak yorumlandı (iki rapor taslağında)."
   - bilesen: "Rapor ve sunum"
     agirlik: 15
-    durum: devam
-    not: "İki rapor taslağı hazır (4 ve 5 sayfa, iki sütun IEEE, Türkçe; 22 Kas). Kalan: kullanıcının okuması ve 10 dk'lık sunum."
+    durum: tamam
+    not: "İki rapor (4 ve 5 sayfa, iki sütun IEEE, Türkçe) ve sunum hocaya gönderildi (kullanıcı 23 Ara'da gönderildiğini bildirdi; gönderim tarihleri ve gönderilen son sürümler depoda kayıtlı değil)."
 
 asamalar:
   - ad: "Aşama 0 — Kurulum"
@@ -52,16 +52,16 @@ asamalar:
       - ["01 notebook'u (yerelde ve Colab'da çalıştı, sonuçlar birebir aynı)", tamam]
       - ["Roboflow çapraz kontrolü (5.571 örnek, ort. IoU 0,99995)", tamam]
   - ad: "Aşama 2 — Sınıflandırma"
-    durum: devam
+    durum: tamam
     adimlar:
       - ["02 notebook'u + yerel duman testi", tamam]
       - ["Colab eğitimleri (n/s × 3 seed + ablasyon; 9/9 bitti, ~2 sa)", tamam]
       - ["Panel: Sınıflandırma sayfası (gerçek sonuçlarla kontrol edildi)", tamam]
       - ["Metrikler, karmaşıklık matrisi, en kötü 10 (hesaplandı)", tamam]
       - ["Sonuç yorumu ve en kötü 10 tahminin açıklaması", tamam]
-      - ["1. rapor (taslak hazır; kullanıcı okuyacak, teslim 24 Kas)", devam]
+      - ["1. rapor gönderildi (kullanıcı 23 Ara'da gönderildiğini bildirdi)", tamam]
   - ad: "Aşama 3 — Segmentasyon"
-    durum: devam
+    durum: tamam
     adimlar:
       - ["Mac mini kurulumu", tamam]
       - ["Kararlar: ortak çözünürlük 480, RF-DETR Seg Small (kullanıcı, 12 Kas)", tamam]
@@ -72,7 +72,7 @@ asamalar:
       - ["Panel: Segmentasyon sayfası (gerçek sonuçlarla denetlendi, 22 Kas)", tamam]
       - ["Sonuç yorumu ve hata analizi (#12)", tamam]
       - ["2. rapor taslağı (5 sayfa; 22 Kas)", tamam]
-      - ["Sunum (10 dk)", bekliyor]
+      - ["2. rapor + sunum gönderildi (kullanıcı 23 Ara'da gönderildiğini bildirdi)", tamam]
 
 # Colab SEG eğitim koşuları (#11) — Genel Bakış'ta tablo olarak gösterilir
 seg_kosulari:
@@ -103,10 +103,10 @@ raporlar:
       - ["Yapay zekâ araçlarının kullanımı beyanı", tamam]
       - ["Colab ve GitHub linkleri ekte", tamam]
       - ["Defterler gizli anahtarsız çalışır (misafir kipi)", tamam]
-      - ["Kullanıcının okuması ve düzeltmeler", bekliyor]
-      - ["Teslim günü depoyu public yapmak, Colab linkini başka hesapla gizli pencerede denemek", bekliyor]
-      - ["PDF + Colab linkini tekinler.cs@gmail.com'a göndermek", bekliyor]
-      - ["Sunum (10 dk)", bekliyor]
+      - ["Kullanıcının okuması ve düzeltmeler", tamam]
+      - ["Depo public (23 Ara'da public olduğu denetlendi)", tamam]
+      - ["PDF + Colab linkini tekinler.cs@gmail.com'a göndermek (kullanıcı 23 Ara'da gönderildiğini bildirdi)", tamam]
+      - ["Sunum (kullanıcı 23 Ara'da gönderildiğini bildirdi)", tamam]
   - ad: "2. rapor — Bölütleme (SEG)"
     teslim: "2026-12-08 23:59"
     pdf: rapor/rapor2_seg.pdf
@@ -118,6 +118,6 @@ raporlar:
       - ["Rapor şekilleri (yerelde yeniden çizildi, tutarlılık denetimi geçti)", tamam]
       - ["Karşılaştırma ve hata analizi (YOLO-seg ↔ RF-DETR, en kötü 10 yorumu)", tamam]
       - ["Rapor taslağı (5 sayfa, iki sütun IEEE)", tamam]
-      - ["Kullanıcının okuması ve düzeltmeler", bekliyor]
-      - ["Teslim günü PDF + Colab linkini e-postayla göndermek", bekliyor]
-      - ["Sunum (10 dk)", bekliyor]
+      - ["Kullanıcının okuması ve düzeltmeler", tamam]
+      - ["PDF + Colab linkini e-postayla göndermek (kullanıcı 23 Ara'da gönderildiğini bildirdi)", tamam]
+      - ["Sunum (kullanıcı 23 Ara'da gönderildiğini bildirdi)", tamam]
