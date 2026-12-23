@@ -2,6 +2,18 @@
 # durum: tamam | devam | bekliyor
 # Bu dosya Claude tarafından her aşama sonunda güncellenir.
 
+# Ödev teslim edildi (kullanıcı 23 Ara 2026'da bildirdi); site ve panel geri sayım yerine bunu gösterir.
+tamamlandi:
+  tarih: "2026-12-23"
+  not: "İki rapor ve sunum hocaya gönderildi. Depo herkese açık; defterler Colab'da gizli anahtarsız çalışır."
+
+sunum:
+  ad: "Sunum — iki raporun 10 dakikalık özeti"
+  pptx: rapor/sunum.pptx
+  pdf: rapor/sunum.pdf
+  uretici: scripts/build_sunum.py
+  not: "Düzenlenebilir PowerPoint, konuşmacı notlarıyla (≈10 dk). Sayılar raporlarla aynı dosyalardan okunur."
+
 teslimler:
   - ad: "1. rapor — Sınıflandırma (CLS)"
     tarih: "2026-11-24 23:59"

@@ -100,6 +100,7 @@ figure{margin:14px 0}figure img{max-width:100%;height:auto;border:1px solid var(
 figcaption{color:var(--soluk);font-size:.88rem}.iki{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
 .pdf{width:100%;height:80vh;border:1px solid var(--cizgi);border-radius:8px;background:#fff}
 .dugme{display:inline-block;padding:8px 14px;border-radius:8px;background:var(--vurgu);color:#fff;text-decoration:none;font-weight:600;margin:4px 6px 4px 0}
+.bitti{border-left:4px solid var(--ok);margin:12px 0}.dugme.ikincil{background:var(--yuzey);color:var(--vurgu);border:1px solid var(--vurgu)}
 .gunluk table{font-size:.88rem}.gunluk h2{font-size:1.2rem}footer{color:var(--soluk);font-size:.85rem;max-width:1100px;margin:0 auto;padding:0 16px 32px}
 @media (max-width:560px){h1{font-size:1.5rem}.pdf{height:60vh}}
 """
@@ -114,18 +115,23 @@ def sayfa(dosya: str, baslik: str, govde: str) -> None:
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍓</text></svg>">
 </head><body><header><div class="ust"><a class="logo" href="index.html">🍓 Ödev 13 · Çilek Hastalığı</a><nav>{nav}</nav></div></header>
 <main>{govde}</main><footer>Kaynak dosyalardan otomatik üretildi ({uretim}) · <code>scripts/build_site.py</code> ·
-<a href="{REPO}">kod deposu</a> (teslim gününe kadar gizli)</footer></body></html>""")
+<a href="{REPO}">kod deposu</a> (herkese açık)</footer></body></html>""")
 
 
 # ------------------------------------------------------------------ Genel Bakış
 def genel() -> str:
     simdi = datetime.now()
     kart = []
+    bitti = DURUM.get("tamamlandi")
     for t in DURUM["teslimler"]:
         due = datetime.strptime(t["tarih"], "%Y-%m-%d %H:%M")
         kalan = (due - simdi).days
+        deger = "✅ teslim edildi" if bitti else (f"{kalan} gün" if due > simdi else "süre doldu")
         kart.append(f'<div class="kutu kpi"><div class="etiket">{esc(t["ad"])}</div><div class="deger">'
-                    f'{f"{kalan} gün" if due > simdi else "süre doldu"}</div><div class="etiket">son teslim {due:%d.%m.%Y %H:%M}</div></div>')
+                    f'{deger}</div><div class="etiket">son teslim {due:%d.%m.%Y %H:%M}</div></div>')
+    bitti_html = (f'<div class="kutu bitti"><b>✅ Ödev tamamlandı</b> · {datetime.strptime(bitti["tarih"], "%Y-%m-%d"):%d.%m.%Y}<br>'
+                  f'{esc(bitti["not"])}<br><a class="dugme" href="raporlar.html">Raporlar ve sunum</a>'
+                  f'<a class="dugme ikincil" href="{REPO}">Kod deposu</a></div>') if bitti else ""
     res_c = pd.read_csv(ROOT / "runs/cls/results.csv")
     res_s = pd.read_csv(ROOT / "runs/seg/results.csv")
     acc_n = res_c[(res_c.deney == "ana") & (res_c.boyut == "n") & (res_c.alt_kume == "tum_test")].accuracy
@@ -155,7 +161,7 @@ def genel() -> str:
 <div class="basitce">Bir sera işletmesi, telefonla çekilen çilek fotoğraflarından <b>hangi hastalığın olduğunu</b> (sınıflandırma) ve
 <b>hastalıklı bölgenin tam olarak nerede olduğunu</b> (bölütleme) otomatik bulmak istiyor. Bu sayfa ödevin her adımında ne
 yapıldığını ve sonuçları gösterir; bütün sayılar gerçek çalıştırma çıktılarından otomatik alınır.</div>
-<div class="izgara">{"".join(kart)}</div>
+{bitti_html}<div class="izgara">{"".join(kart)}</div>
 <h2>Puanlama ve durum</h2>{tablo(["", "Bileşen", "Ağırlık", "Not"], puan, sayisal_baslangic=2, sayisal_bitis=3)}
 <h2>Aşamalar</h2>{"".join(asama)}
 <h2>Colab bölütleme eğitimleri — {sum(s == "tamam" for _, s, _ in kos)}/{len(kos)} koşu</h2>{kos_t}
@@ -165,8 +171,21 @@ yapıldığını ve sonuçları gösterir; bütün sayılar gerçek çalıştır
 # ------------------------------------------------------------------ Raporlar
 def raporlar() -> str:
     (SITE / "rapor").mkdir(exist_ok=True)
-    out = ['<h1>Raporlar ve Teslim</h1><div class="basitce">Hocaya gidecek raporların son hâli. Raporlar bir betikle '
+    bitti = DURUM.get("tamamlandi")
+    giris = ("İki rapor ve sunum hocaya gönderildi; aşağıda son hâlleri var." if bitti else "Hocaya gidecek raporların son hâli.")
+    out = [f'<h1>Raporlar ve Teslim</h1><div class="basitce">{giris} Raporlar ve sunum bir betikle '
            'üretilir: bütün sayılar sonuç dosyalarından okunur, elle sayı yazılmaz.</div>']
+    su = DURUM.get("sunum")
+    if su and (ROOT / su["pdf"]).exists():
+        for k in ("pdf", "pptx"):
+            if (ROOT / su[k]).exists():
+                shutil.copy2(ROOT / su[k], SITE / "rapor" / Path(su[k]).name)
+        pdf_ad, pptx_ad = Path(su["pdf"]).name, Path(su["pptx"]).name
+        out.append(f'<h2>{esc(su["ad"])}</h2><p class="alt">{esc(su["not"])}</p>'
+                   f'<p><a class="dugme" href="rapor/{pdf_ad}">Sunumu aç (PDF)</a>'
+                   f'<a class="dugme ikincil" href="rapor/{pptx_ad}">PowerPoint dosyasını indir</a></p>'
+                   f'<object class="pdf" data="rapor/{pdf_ad}" type="application/pdf">'
+                   f'<p>Tarayıcınız PDF\'i gösteremiyor: <a href="rapor/{pdf_ad}">indirin</a>.</p></object>')
     for r in DURUM["raporlar"]:
         ok = sum(s == "tamam" for _, s in r["kontrol"])
         maddeler = "".join(f"<li>{ICON[s]} {esc(m)}</li>" for m, s in r["kontrol"])

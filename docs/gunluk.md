@@ -6,6 +6,29 @@ Panelde **İlerleme Günlüğü** sayfasında gösterilir. Buradaki her sayı ge
 
 ---
 
+## 23 Aralık 2026 (öğleden sonra) — Sunum yeniden yazıldı, site "tamamlandı" olarak güncellendi
+
+- **Sunum betikle üretildi:** `scripts/build_sunum.py` → `rapor/sunum.pptx` (19 slayt, düzenlenebilir, konuşmacı notları ≈ 9,5 dk)
+  ve `rapor/sunum.pdf` (PowerPoint dışa aktarımı). Eski sunum (kullanıcının gönderdiği, depoda yok) tamamen resimlerden
+  oluşuyordu; yerine düzenlenebilir metin ve tablolar geldi. Sunumdaki bütün sayılar raporlarla aynı dosyalardan okunur
+  (`runs/cls`, `runs/seg`, `data/derived/summary.json`, `docs/roboflow`); betikte rapor iddiaları için `assert` denetimleri var.
+- Yapı, kullanıcının paylaştığı bir sınıf arkadaşı sunumuyla aynı düzende: İçindekiler, numaralı bölümler (Giriş · Veri ve
+  Etiket Dönüşümü · Yöntem · Sonuçlar · Hata Analizi · Sonuç), Kaynakça. Ağırlık bölütlemede.
+- **Eski sunumdaki sorunlar düzeltildi:** "[sunum tarihi]" yer tutucusu kalktı; sayfa numarası "x / 15" yerine gerçek toplam;
+  küçük, okunmayan şekiller büyütüldü (en kötü 10 şekilleri tek tek karelere kesildi, karmaşıklık matrisleri büyük yazıyla
+  yeniden çizildi); gruplar arası karışma %2,1 (raporla aynı); büyüklük oranı "3,5 kat" (eski notta "dört kat").
+- **Bölütleme grafikleri eklendi** (`rapor/figures/sunum/`): ölçüt karşılaştırması (mAP50, mAP50-95, mIoU, Dice ± std),
+  görüntü başına IoU dağılımı (IoU ≥ 0,9: RF-DETR %49, YOLO26s %37, YOLO26n %34; IoU = 0: %5 / %7 / %9 — üç tohum toplamı),
+  hız–doğruluk, doğrulama eğrileri, sınıf bazında IoU, en kötü 10'dan dört hata türü.
+- Dersin sorumlusunun unvanı sunumda "Doç. Dr." (sınıf arkadaşının sunumundan; raporlarda unvan yok).
+- Tipik örnek tahmin slaytı betikte hazır ama ham tahminler (`runs/seg/preds/*_test.json.gz`) yalnız Drive'da olduğu için eklenmedi.
+- **Site:** Genel Bakış geri sayım yerine "Ödev tamamlandı" kutusu ve "teslim edildi" gösteriyor; Raporlar sayfasında sunum
+  (PDF görüntüleme + .pptx indirme). Panelde de aynı (`docs/durum.yaml` → `tamamlandi`, `sunum`). Vercel'e git dışındaki bir
+  kopyadan `vercel deploy --prod --project cilek-hastaligi-odev13` ile yüklendi; canlıda `/`, `/raporlar`, sunum dosyaları 200, `/CLAUDE.md` 404.
+- Not: bu Mac'te `site/.vercel` bağlantısı yok; bağlamak yerine `--project` kullanıldı (CLAUDE.md'deki uyarı: Vercel'i GitHub'a bağlama).
+
+---
+
 ## 23 Aralık 2026 — Teslim tamamlandı (kayıt)
 
 - Kullanıcı **iki raporu ve sunumu hocaya gönderdiğini bildirdi** (23 Ara). Gönderim tarihleri ve gönderilen son PDF/sunum

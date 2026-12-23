@@ -10,6 +10,9 @@ başka bilgisayara taşınmaz; **bu proje hakkında bilinmesi gereken her şey b
 **23 Aralık 2026: ÖDEV TESLİM EDİLDİ.** Kullanıcı iki raporu ve sunumu hocaya gönderdiğini bildirdi (tarihler kayıtlı değil;
 sunum dosyası depoda yok). Depo public, site yayında. Issue #4, #9, #14 kapatıldı → **açık iş yok.** Aşağısı 22 Kas'taki durum (tarihçe).
 Olası sonraki işler yalnız kullanıcı isterse: hocanın geri bildirimi, depoyu yeniden private yapmak, Vercel sitesini kaldırmak.
+**23 Ara (öğleden sonra):** sunum betikle yeniden yazıldı: `scripts/build_sunum.py` → `rapor/sunum.pptx` + `.pdf` (`--pdf`, PowerPoint ile;
+19 slayt, düzenlenebilir, notlar ≈ 9,5 dk, sayılar raporlarla aynı dosyalardan). Site/panel "ödev tamamlandı" gösteriyor (`durum.yaml` → `tamamlandi`, `sunum`).
+Örnek tahmin slaytı, ham tahminler (`runs/seg/preds/*_test.json.gz`, yalnız Drive'da) yerele gelirse kendiliğinden eklenir.
 
 **Son güncelleme: 22 Kasım 2026 (öğle).** Teslimler: 1. rapor (CLS) **24 Kasım 23:59** · 2. rapor (SEG) **8 Aralık 23:59**.
 
@@ -18,7 +21,8 @@ Olası sonraki işler yalnız kullanıcı isterse: hocanın geri bildirimi, depo
 > **Ödev metnine göre tek eksik: 10 dk'lık sunum** (iki teslim için). Kullanıcının raporları okuması bekleniyor.
 > **Statik site:** `scripts/build_site.py` → `site/` (git dışı) → Vercel, **herkese açık tam site** (kullanıcı kararı, 22 Kas).
 > **Yayında (22 Kas 15:46): https://cilek-hastaligi-odev13.vercel.app** (Vercel projesi `cilek-hastaligi-odev13`, hesap `toprakozkale-4237`;
-> CLI oturumu açık). Güncelleme: `.venv/bin/python scripts/build_site.py && cd site && vercel deploy --prod --yes` (`site/.vercel` korunur).
+> CLI oturumu açık). Güncelleme: `.venv/bin/python scripts/build_site.py`, sonra `site/`'i git dışındaki geçici bir klasöre kopyalayıp orada
+> `vercel deploy --prod --yes --project cilek-hastaligi-odev13` (bağlantı/`vercel link` gerekmez; MacBook'ta `site/.vercel` yok).
 > **Dikkat (22 Kas akşam):** `vercel link` projeyi GitHub deposuna da bağlamıştı → `git push` deponun kökünü yayına aldı (site 404,
 > CLAUDE.md/src herkese açık). Düzeltildi: eski dağıtım `vercel promote` ile geri alındı, `vercel git disconnect` yapıldı.
 > **Vercel'i GitHub'a asla bağlama; yalnız CLI ile site/'dan yükle.** Push sonrası canlı adresi denetle.
@@ -133,6 +137,7 @@ scripts/        prepare_data.py (Aşama 1'i koşar) · build_notebook_01.py / _0
                 _nb_common.py (notebook'ların ortak Colab kurulum hücresi) · import_runs.py (Drive'dan inen sonuç zip'ini runs/'a alır)
                 make_cls_figures.py / make_seg_figures.py (runs/cls, runs/seg'den rapor şekilleri + tutarlılık denetimi)
                 build_rapor1.py / build_rapor2.py (+ _rapor_ortak.py): raporların .docx'i (sayılar betikle) · build_site.py (Vercel statik site)
+                build_sunum.py: sunum .pptx (+ --pdf), şekilleri rapor/figures/sunum/
                 prepare_roboflow_upload.py (ham veriden data/roboflow_upload/{train,valid,test})
 notebooks/      01_veri_hazirlama.ipynb (çıktılı; Mac + Colab'da çalıştı) · 02_siniflandirma.ipynb (Colab'da çalıştı, 11 Kas)
                 03_segmentasyon.ipynb (12 Kas; yerel duman testi geçti, Colab'da çalıştırılacak — #11)

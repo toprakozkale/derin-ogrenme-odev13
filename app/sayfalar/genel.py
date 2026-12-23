@@ -15,14 +15,17 @@ basitce(
     "modellerini eğitip karşılaştırıyoruz. Bu panel, ödevin her adımında ne yaptığımızı ve sonuçları gösterir."
 )
 
-# --- teslim geri sayımı
+# --- teslim durumu (ödev bitince geri sayım yerine "teslim edildi")
+if d.get("tamamlandi"):
+    st.success(f"**Ödev tamamlandı** ({d['tamamlandi']['tarih']}). {d['tamamlandi']['not']}", icon="✅")
 cols = st.columns(len(d["teslimler"]))
 now = datetime.now()
 for col, t in zip(cols, d["teslimler"]):
     due = datetime.strptime(t["tarih"], "%Y-%m-%d %H:%M")
     left = due - now
     with col:
-        st.metric(t["ad"], f"{left.days} gün" if left.total_seconds() > 0 else "Süre doldu",
+        deger = "✅ Teslim edildi" if d.get("tamamlandi") else (f"{left.days} gün" if left.total_seconds() > 0 else "Süre doldu")
+        st.metric(t["ad"], deger,
                   help=f"Son teslim: {due:%d.%m.%Y %H:%M}")
         st.caption(f"Son teslim: {due:%d %B %Y, %H:%M}".replace("November", "Kasım").replace("December", "Aralık"))
 

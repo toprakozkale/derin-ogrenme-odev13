@@ -33,6 +33,18 @@ if not raporlar:
     st.warning("docs/durum.yaml içinde 'raporlar' bölümü yok.")
     st.stop()
 
+su = d.get("sunum")
+if su:
+    with st.expander(f"🎤 {su['ad']}", expanded=False):
+        st.caption(f"{su['not']} Üretici: `{su['uretici']}`")
+        k = st.columns(2)
+        for col, anahtar, etiket, mime in ((k[0], "pdf", "📄 Sunum PDF", "application/pdf"),
+                                           (k[1], "pptx", "📊 PowerPoint (.pptx)",
+                                            "application/vnd.openxmlformats-officedocument.presentationml.presentation")):
+            yol = ROOT / su[anahtar]
+            if yol.exists():
+                col.download_button(etiket, yol.read_bytes(), file_name=yol.name, mime=mime)
+
 sec = st.segmented_control("Rapor", [r["ad"] for r in raporlar], default=raporlar[0]["ad"])
 r = next((x for x in raporlar if x["ad"] == sec), raporlar[0])
 
@@ -43,7 +55,7 @@ kontrol = r.get("kontrol", [])
 n_ok = sum(s == "tamam" for _, s in kontrol)
 
 c = st.columns(4)
-c[0].metric("Teslime kalan", f"{kalan.days} gün" if kalan.total_seconds() > 0 else "Süre doldu",
+c[0].metric("Teslim", "✅ Gönderildi" if d.get("tamamlandi") else (f"{kalan.days} gün kaldı" if kalan.total_seconds() > 0 else "Süre doldu"),
             help=f"Son teslim: {due:%d.%m.%Y %H:%M}")
 if pdf.exists():
     sayfalar = _sayfalar(str(pdf), _mtime(pdf))
@@ -68,7 +80,7 @@ if docx.exists():
     b[1].download_button("📝 Word (.docx) indir", docx.read_bytes(), file_name=docx.name,
                          mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
 st.markdown(f"- Colab defteri: {r['colab']}\n- Kod deposu: {REPO_URL}")
-st.caption("Depo teslim gününe kadar gizli (private); linkler hocada ancak depo herkese açık yapılınca çalışır. "
+st.caption("Depo herkese açık; Colab linkleri gizli anahtar istemeden çalışır. "
            + (f"Rapor `{r['uretici']}` ile yeniden üretilir." if r.get("uretici") else ""))
 
 st.subheader("Sayfalar")
